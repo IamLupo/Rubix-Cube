@@ -1,42 +1,37 @@
-#ifndef H_RUBIX_CUBE
-#define H_RUBIX_CUBE
+#ifndef RUBIX_CUBE_H
+#define RUBIX_CUBE_H
 
 #include <vector>
 #include <string>
+#include <cstdint>
 
-using namespace std;
-
-struct Rubix_Cube_Color {
-	enum Enum {
-		UNKNOWN = -1,
-		WHITE = 0,
-		GREEN = 1,
-		RED = 2,
-		BLUE = 3,
-		ORANGE = 4,
-		YELLOW = 5,
-	};
-	
-	//Enum to 
+enum class Rubix_Cube_Color : int8_t
+{
+	UNKNOWN = -1,
+	WHITE = 0,
+	GREEN = 1,
+	RED = 2,
+	BLUE = 3,
+	ORANGE = 4,
+	YELLOW = 5,
 };
 
-struct Rubix_Cube_Turn {
-	enum Enum {
-		UNKNOWN = -1,
-		L = 0,  L2 = 1,  L3 = 2,  //Left
-		R = 3,  R2 = 4,  R3 = 5,  //Right
-		U = 6,  U2 = 7,  U3 = 8,  //Up
-		D = 9,  D2 = 10, D3 = 11, //Down
-		F = 12, F2 = 13, F3 = 14, //Front
-		B = 15, B2 = 16, B3 = 17, //Back
-	};
+enum class Rubix_Cube_Turn : int8_t
+{
+	UNKNOWN = -1,
+	L = 0,  L2 = 1,  L3 = 2,  //Left
+	R = 3,  R2 = 4,  R3 = 5,  //Right
+	U = 6,  U2 = 7,  U3 = 8,  //Up
+	D = 9,  D2 = 10, D3 = 11, //Down
+	F = 12, F2 = 13, F3 = 14, //Front
+	B = 15, B2 = 16, B3 = 17, //Back
 };
 
-typedef vector<Rubix_Cube_Color::Enum> Rubix_Cube_Grid;
+typedef std::vector<Rubix_Cube_Color> Rubix_Cube_Grid;
 
-typedef vector<Rubix_Cube_Turn::Enum> Rubix_Cube_Moves;
+typedef std::vector<Rubix_Cube_Turn> Rubix_Cube_Moves;
 
-static vector<string> Rubix_Cube_Color_2_str = {
+static std::vector<std::string> Rubix_Cube_Color_2_str = {
 	"UNKNOWN",
 	"WHITE",
 	"GREEN",
@@ -46,7 +41,7 @@ static vector<string> Rubix_Cube_Color_2_str = {
 	"YELLOW"
 };
 
-static vector<string> Rubix_Cube_Turn_2_str = {
+static std::vector<std::string> Rubix_Cube_Turn_2_str = {
 	"UNKNOWN",
 	"L", "L2", "L'",
 	"R", "R2", "R'",
@@ -68,7 +63,7 @@ static Rubix_Cube_Grid SOLVED_GRID = {
 					Rubix_Cube_Color::YELLOW, Rubix_Cube_Color::YELLOW, Rubix_Cube_Color::YELLOW,
 };
 
-static vector<vector<vector<int>>> MOVEMENT_SETTINGS = {
+static std::vector<std::vector<std::vector<int>>> MOVEMENT_SETTINGS = {
 	{// Left
 		{// Center
 			35, 34,
@@ -157,29 +152,31 @@ static vector<vector<vector<int>>> MOVEMENT_SETTINGS = {
 
 class Rubix_Cube {
 	private:
-		Rubix_Cube_Grid grid;
+		Rubix_Cube_Grid _grid;
 	
 	public:
 		Rubix_Cube();
-		Rubix_Cube(const Rubix_Cube_Grid &g);
+		Rubix_Cube(const Rubix_Cube_Grid& grid);
 		~Rubix_Cube();
 		
 		Rubix_Cube& operator= (const Rubix_Cube& other);
 		
 		void Draw();
 		
-		void Turn(const Rubix_Cube_Turn::Enum t);
+		void Turn(const Rubix_Cube_Turn turn);
+		void Turns(const Rubix_Cube_Moves& moves);
+		
 		Rubix_Cube_Moves Shuffle(int l);
 		
-		bool isSame(const Rubix_Cube &x);
-		bool isSame(const Rubix_Cube_Grid &g);
+		bool isSame(const Rubix_Cube& cube);
+		bool isSame(const Rubix_Cube_Grid& grid);
 		
 		bool isSolved();
 		
-		static Rubix_Cube_Color::Enum to_color(const string &s);
-		static Rubix_Cube_Turn::Enum to_turn(const string &s);
+		static Rubix_Cube_Color to_color(const std::string& str);
+		static Rubix_Cube_Turn to_turn(const std::string& str);
 };
 
-string draw(const Rubix_Cube_Moves &l);
+std::string draw(const Rubix_Cube_Moves& moves);
 
-#endif
+#endif // RUBIX_CUBE_H

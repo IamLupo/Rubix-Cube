@@ -1,28 +1,33 @@
 #include <iostream>
 #include <sstream>
 #include <algorithm>
+#include <algorithm>
+#include <cctype>
 
 #include "Rubix_Cube_Template.h"
 
 using namespace std;
 
-Rubix_Cube_Template::Rubix_Cube_Template() {
+Rubix_Cube_Template::Rubix_Cube_Template()
+{
 
 }
 
-Rubix_Cube_Template::~Rubix_Cube_Template() {
+Rubix_Cube_Template::~Rubix_Cube_Template()
+{
 	
 }
 
 /*
 	Load Project step
 */
-bool Rubix_Cube_Template::load(const string &name, int step) {
+bool Rubix_Cube_Template::load(const string& name, int step)
+{
 	int i = 1;
 	
 	// Empty template steps
 	steps = {};
-	project = name + "/" + to_string(step) + "/";
+	project = "../data/templates/" + name + "/" + to_string(step) + "/";
 	
 	//Load Templates
 	while((*this) << project + to_string(i) + ".template")
@@ -30,9 +35,12 @@ bool Rubix_Cube_Template::load(const string &name, int step) {
 	
 	// Read moves file
 	_get_moves();
+
+	return true;
 }
 
-void Rubix_Cube_Template::_get_moves() {
+void Rubix_Cube_Template::_get_moves()
+{
 	string line;
 	Rubix_Cube_Moves move;
 	stringstream streamline;
@@ -41,8 +49,10 @@ void Rubix_Cube_Template::_get_moves() {
 	//Init
 	moves.clear(); // Remove Template moves
 	
-	if(f_moves.good()) {
-		while(getline(f_moves, line)) {
+	if(f_moves.good())
+	{
+		while(getline(f_moves, line))
+		{
 			//Make steam
 			streamline.clear();
 			streamline << line;
@@ -65,30 +75,52 @@ void Rubix_Cube_Template::_get_moves() {
 	}
 }
 
-string Rubix_Cube_Template::_transform(const string &s) {
-	string r;
-	
-	//Init
-	r = s;
-	
-	//Trim Front
-	r.erase(r.begin(), std::find_if(r.begin(), r.end(),
-		std::not1(std::ptr_fun<int, int>(std::isspace))));
-	
-	//Trim Back
-	r.erase(std::find_if(r.rbegin(), r.rend(),
-		std::not1(std::ptr_fun<int, int>(std::isspace))).base(), r.end());
-	
-	//To upper
-	transform(r.begin(), r.end(), r.begin(), ::toupper);
-	
-	return r;
+string Rubix_Cube_Template::_transform(const string& s)
+{
+    string r = s;
+
+    // Trim front
+    r.erase(
+        r.begin(),
+        std::find_if(
+            r.begin(),
+            r.end(),
+            [](unsigned char ch) {
+                return !std::isspace(ch);
+            }
+        )
+    );
+
+    // Trim back
+    r.erase(
+        std::find_if(
+            r.rbegin(),
+            r.rend(),
+            [](unsigned char ch) {
+                return !std::isspace(ch);
+            }
+        ).base(),
+        r.end()
+    );
+
+    // To upper
+    std::transform(
+        r.begin(),
+        r.end(),
+        r.begin(),
+        [](unsigned char c) {
+            return std::toupper(c);
+        }
+    );
+
+    return r;
 }
 
 /*
 	Read template file
 */
-bool Rubix_Cube_Template::operator<< (const string &filename) {
+bool Rubix_Cube_Template::operator<< (const string& filename)
+{
 	string line;
 	ifstream f_template(filename);
 	Rubix_Cube_Grid g;
@@ -119,23 +151,25 @@ bool Rubix_Cube_Template::operator<< (const string &filename) {
 /*
 	Save move
 */
-bool Rubix_Cube_Template::operator<< (const Rubix_Cube_Moves &m) {
+bool Rubix_Cube_Template::operator<< (const Rubix_Cube_Moves& _moves)
+{
 	ofstream f_moves;
-	vector<Rubix_Cube_Moves>::iterator it;
-	
+
 	//Check move exist already
-	it = find(moves.begin(), moves.end(), m);
+	auto it = find(moves.begin(), moves.end(), _moves);
 	if(it == moves.end()) {
-		moves.push_back(m);
+		moves.push_back(_moves);
 		
 		f_moves.open(project + "moves.txt", ios::out | ios::app);
 		
 		// Write move to file
-		f_moves << draw(m) << endl;
+		f_moves << draw(_moves) << endl;
 		
 		f_moves.close();
 	}
 	
 	//Debug
-	cout << draw(m) << endl;
+	//cout << draw(_moves) << endl;
+
+	return true;
 }

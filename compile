@@ -1,5 +1,0 @@
-g++ -c Rubix_Cube.cpp -o Rubix_Cube.o --std=c++11 -O2
-g++ -c Rubix_Cube_Solver.cpp -o Rubix_Cube_Solver.o --std=c++11 -O2
-g++ -c Rubix_Cube_Template.cpp -o Rubix_Cube_Template.o --std=c++11 -O2
-
-g++ Rubix_Cube.o Rubix_Cube_Template.o Rubix_Cube_Solver.o main.cpp -o main --std=c++11 -O2
